@@ -6,24 +6,37 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { GoddardRobot } from "@/components/goddard-robot";
-import { journeyDuration, noriScreens } from "@/components/project-journey";
+import { bkrHomepage, journeyDuration, noriScreens } from "@/components/project-journey";
 
-type ScreenFeature = "menoviq" | "dashboard" | "calendar";
+type ScreenFeature = "menoviq" | "dashboard" | "calendar" | "bkr";
 
 const screenAspects: Record<ScreenFeature, number> = {
   menoviq: 3022 / 1606,
   dashboard: 2936 / 1588,
   calendar: 2940 / 1596,
+  bkr: bkrHomepage.width / bkrHomepage.height,
 };
 
-const featurePanels: { id: ScreenFeature; label: string; position: [number, number, number] }[] = [
-  { id: "menoviq", label: "Menoviq website studio", position: [-2.8, 1.8, 0.5] },
-  { id: "dashboard", label: "Care dashboard", position: [2.75, 0.55, 0.95] },
-  { id: "calendar", label: "Health calendar", position: [-2.55, -1.9, 1.5] },
+const screenImages: Record<ScreenFeature, string> = {
+  menoviq: "/menoviq/website-builder.png",
+  dashboard: "/quantummed/dashboard-hq.png",
+  calendar: "/quantummed/health-calendar-hq.png",
+  bkr: bkrHomepage.src,
+};
+
+const featurePanels: {
+  id: ScreenFeature;
+  position: [number, number, number];
+  mobilePosition: [number, number, number];
+  mobileScale?: number;
+}[] = [
+  { id: "menoviq", position: [-2.8, 1.8, 0.5], mobilePosition: [-0.55, 1.85, 0.85] },
+  { id: "dashboard", position: [2.75, 0.55, 0.95], mobilePosition: [0.55, 0.1, 0.85] },
+  { id: "calendar", position: [-2.55, -1.9, 1.5], mobilePosition: [-0.6, -1.8, 0.85] },
+  { id: "bkr", position: [2.65, -1.85, 1.1], mobilePosition: [0.72, -1.65, 0.85], mobileScale: 0.41 },
 ];
 
-function makeScreenTexture(feature?: ScreenFeature, compact = false) {
+function makeScreenTexture(feature: ScreenFeature | undefined, compact: boolean, invalidate: () => void) {
   const canvas = document.createElement("canvas");
   const resolutionScale = feature ? (compact ? 1 : 2) : (compact ? 2 : 3);
   const logicalWidth = feature ? 1200 : 600;
@@ -40,52 +53,28 @@ function makeScreenTexture(feature?: ScreenFeature, compact = false) {
   texture.magFilter = THREE.LinearFilter;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
 
-  if (!feature) {
-    context.fillStyle = "#183f34";
-    context.fillRect(0, 0, logicalWidth, logicalHeight);
-    const image = new Image();
-    image.onload = () => {
-      const scale = Math.max(logicalWidth / image.width, logicalHeight / image.height);
-      const width = image.width * scale;
-      const height = image.height * scale;
-      context.drawImage(image, (logicalWidth - width) / 2, (logicalHeight - height) / 2, width, height);
-      texture.needsUpdate = true;
-    };
-    image.src = noriScreens.profile;
-    return texture;
-  }
-
-  context.fillStyle = "#f4f7ff";
+  const background = feature === "bkr" ? "#461423" : feature ? "#f4f7ff" : "#183f34";
+  context.fillStyle = background;
   context.fillRect(0, 0, logicalWidth, logicalHeight);
-  const imageSources = feature
-    ? [feature === "menoviq" ? "/menoviq/website-builder.png" : feature === "calendar" ? "/quantummed/health-calendar-hq.png" : "/quantummed/dashboard-hq.png"]
-    : [];
-
-  imageSources.forEach((source, index) => {
-    const currentFeature = feature;
-    if (!currentFeature) return;
-    const image = new Image();
-    image.onload = () => {
-      const fitScale = Math.min(logicalWidth / image.width, logicalHeight / image.height);
-      const fittedWidth = image.width * fitScale;
-      const fittedHeight = image.height * fitScale;
-      const offsetX = (logicalWidth - fittedWidth) / 2;
-      const offsetY = (logicalHeight - fittedHeight) / 2;
-
-      context.fillStyle = "#ffffff";
-      context.beginPath();
-      context.roundRect(0, 0, logicalWidth, logicalHeight, 14);
-      context.fill();
-      context.save();
+  const image = new Image();
+  image.onload = () => {
+    const fit = feature ? Math.min : Math.max;
+    const scale = fit(logicalWidth / image.width, logicalHeight / image.height);
+    const width = image.width * scale;
+    const height = image.height * scale;
+    context.save();
+    if (feature) {
       context.beginPath();
       context.roundRect(0, 0, logicalWidth, logicalHeight, 14);
       context.clip();
-      context.drawImage(image, offsetX, offsetY, fittedWidth, fittedHeight);
-      context.restore();
-      texture.needsUpdate = true;
-    };
-    image.src = source;
-  });
+    }
+    context.drawImage(image, (logicalWidth - width) / 2, (logicalHeight - height) / 2, width, height);
+    context.restore();
+    texture.needsUpdate = true;
+    invalidate();
+  };
+  texture.addEventListener("dispose", () => { image.onload = null; });
+  image.src = feature ? screenImages[feature] : noriScreens.profile;
 
   return texture;
 }
@@ -145,14 +134,16 @@ function PhoneFrame({ materialRef }: { materialRef: React.RefObject<THREE.MeshPh
 
 function MainDisplay({ displayRef, compact }: { displayRef: React.RefObject<THREE.Group | null>; compact: boolean }) {
   const materialRef = useRef<THREE.MeshBasicMaterial>(null);
+  const invalidate = useThree((state) => state.invalidate);
 
   useEffect(() => {
-    const texture = makeScreenTexture(undefined, compact);
-    if (!texture || !materialRef.current) return;
+    if (!materialRef.current) return;
+    const texture = makeScreenTexture(undefined, compact, invalidate);
+    if (!texture) return;
     materialRef.current.map = texture;
     materialRef.current.needsUpdate = true;
     return () => texture.dispose();
-  }, [compact]);
+  }, [compact, invalidate]);
 
   return (
     <group ref={displayRef} position={[0, 0, 0.178]}>
@@ -170,26 +161,24 @@ function MainDisplay({ displayRef, compact }: { displayRef: React.RefObject<THRE
 
 function FeaturePanel({
   panelRef,
-  materialsRef,
-  index,
   feature,
   compact,
 }: {
   compact: boolean;
   panelRef: (node: THREE.Group | null) => void;
-  materialsRef: React.RefObject<(THREE.MeshBasicMaterial | null)[]>;
-  index: number;
   feature: (typeof featurePanels)[number];
 }) {
   const screenRef = useRef<THREE.MeshBasicMaterial>(null);
+  const invalidate = useThree((state) => state.invalidate);
 
   useEffect(() => {
-    const texture = makeScreenTexture(feature.id, compact);
-    if (!texture || !screenRef.current) return;
+    if (!screenRef.current) return;
+    const texture = makeScreenTexture(feature.id, compact, invalidate);
+    if (!texture) return;
     screenRef.current.map = texture;
     screenRef.current.needsUpdate = true;
     return () => texture.dispose();
-  }, [feature.id, compact]);
+  }, [feature.id, compact, invalidate]);
 
   return (
     <group ref={panelRef} position={[0, 0, 0.22]} scale={0}>
@@ -199,10 +188,7 @@ function FeaturePanel({
       <mesh position={[0, 0, 0.032]}>
         <planeGeometry args={[2.91, 2.91 / screenAspects[feature.id]]} />
         <meshBasicMaterial
-          ref={(material) => {
-            screenRef.current = material;
-            materialsRef.current[index] = material;
-          }}
+          ref={screenRef}
           transparent
           opacity={1}
           toneMapped={false}
@@ -218,11 +204,8 @@ function PhoneScene() {
   const perspectiveCamera = camera as THREE.PerspectiveCamera;
   const phoneRef = useRef<THREE.Group>(null);
   const displayRef = useRef<THREE.Group>(null);
-  const dogRef = useRef<THREE.Group>(null);
-  const hardwareRef = useRef<THREE.Group>(null);
   const frameMaterialRef = useRef<THREE.MeshPhysicalMaterial>(null);
-  const panelRefs = useRef<(THREE.Group | null)[]>([]);
-  const panelMaterialRefs = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
+  const panelRefs = useRef<Partial<Record<ScreenFeature, THREE.Group | null>>>({});
   const isScrubbing = useRef(false);
   const renderJourneyRef = useRef<(() => void) | null>(null);
   const phoneBaseY = size.width < 980 ? -1.4 : 0;
@@ -254,29 +237,10 @@ function PhoneScene() {
     const phone = phoneRef.current;
     const display = displayRef.current;
     const frameMaterial = frameMaterialRef.current;
-    const dashboard = panelRefs.current[1];
-    const menoviq = panelRefs.current[0];
-    if (!dashboard || !menoviq) return;
+    const { dashboard, menoviq, bkr } = panelRefs.current;
+    if (!dashboard || !menoviq || !bkr) return;
     const mobile = compact;
     ScrollTrigger.config({ ignoreMobileResize: true });
-    const deviceParts = [hardwareRef.current, ...panelRefs.current].filter((part): part is THREE.Group => Boolean(part));
-    const deviceMaterials = new Map<THREE.Material, { opacity: number; transparent: boolean }>();
-    deviceParts.forEach((part) => part.traverse((object) => {
-      if (!(object instanceof THREE.Mesh)) return;
-      const materials = Array.isArray(object.material) ? object.material : [object.material];
-      materials.forEach((material: THREE.Material) => {
-        if (!deviceMaterials.has(material)) {
-          deviceMaterials.set(material, { opacity: material.opacity, transparent: material.transparent });
-          // Compile one mobile material variant up front, rather than switching
-          // shader programs midway through the final fade.
-          if (mobile && !material.transparent) {
-            material.transparent = true;
-            material.needsUpdate = true;
-          }
-        }
-      });
-    }));
-    let previousDeviceFade = 0;
     // Frame a portrait phone against the viewport, rather than using desktop distance.
     const assemblyDistance = mobile ? 7.4 : 10.1;
     const cameraStart = new THREE.Vector3(0, 0, assemblyDistance);
@@ -286,24 +250,17 @@ function PhoneScene() {
     const cameraTarget = new THREE.Vector3();
     const screenNormal = new THREE.Vector3();
     const neutralRotation = new THREE.Quaternion();
-    const dogLocalBounds = new THREE.Box3(new THREE.Vector3(-1.85, -1.06, -0.55), new THREE.Vector3(1.4, 2.05, 1.1));
-    const dogBounds = new THREE.Box3();
-    const dogCenter = new THREE.Vector3();
-    const dogSize = new THREE.Vector3();
-    const dogCameraTarget = new THREE.Vector3();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // Follow the selected panel, including its parent phone's transform.
     // The final distance crops the screen to fill the viewport on any aspect ratio.
-    const updateProjectCamera = (quantumProgress: number, menoviqProgress: number, noriProgress: number) => {
-      const panel = noriProgress > 0 ? display : menoviqProgress > 0 ? menoviq : dashboard;
-      const screenWidth = noriProgress > 0 ? 2.02 : 2.91;
-      const screenHeight = noriProgress > 0 ? 2.02 / noriScreens.aspect
-        : 2.91 / screenAspects[menoviqProgress > 0 ? "menoviq" : "dashboard"];
+    const updateProjectCamera = (panel: THREE.Group, aspect: number, progress: number) => {
+      const screenWidth = panel === display ? 2.02 : 2.91;
+      const screenHeight = screenWidth / aspect;
       panel.updateWorldMatrix(true, false);
       panel.getWorldQuaternion(screenRotation);
       panel.getWorldScale(screenScale);
-      screenCenter.set(0, 0, noriProgress > 0 ? 0.015 : 0.032);
+      screenCenter.set(0, 0, panel === display ? 0.015 : 0.032);
       panel.localToWorld(screenCenter);
       const halfFov = THREE.MathUtils.degToRad(perspectiveCamera.fov / 2);
       const distance = Math.min(
@@ -312,41 +269,17 @@ function PhoneScene() {
       );
       screenNormal.set(0, 0, 1).applyQuaternion(screenRotation);
       cameraTarget.copy(screenCenter).addScaledVector(screenNormal, distance);
-      const progress = reducedMotion ? 0 : Math.max(quantumProgress, menoviqProgress, noriProgress);
-      perspectiveCamera.position.lerpVectors(cameraStart, cameraTarget, progress);
-      perspectiveCamera.quaternion.slerpQuaternions(neutralRotation, screenRotation, progress);
-    };
-
-    const updateDogCamera = (progress: number) => {
-      const dog = dogRef.current;
-      if (!dog || progress <= 0) return;
-      dog.updateWorldMatrix(true, false);
-      dogBounds.copy(dogLocalBounds).applyMatrix4(dog.matrixWorld);
-      dogBounds.getCenter(dogCenter);
-      dogBounds.getSize(dogSize);
-      const tangent = Math.tan(THREE.MathUtils.degToRad(perspectiveCamera.fov / 2));
-      // Reserve space beside the model on desktop and beneath it on mobile.
-      const distance = Math.max(
-        dogSize.x / (2 * tangent * perspectiveCamera.aspect * (mobile ? 0.65 : 0.42)),
-        dogSize.y / (2 * tangent * (mobile ? 0.38 : 0.65)),
-      ) + dogSize.z * 0.15;
-      const viewHeight = distance * 2 * tangent;
-      dogCameraTarget.copy(dogCenter);
-      dogCameraTarget.x -= mobile ? 0 : viewHeight * perspectiveCamera.aspect * 0.18;
-      dogCameraTarget.y -= mobile ? viewHeight * 0.23 : 0;
-      dogCameraTarget.z += distance;
-      const amount = reducedMotion ? Number(progress > 0.5) : progress;
-      perspectiveCamera.position.lerpVectors(cameraStart, dogCameraTarget, amount);
-      perspectiveCamera.quaternion.identity();
+      const cameraProgress = reducedMotion ? 0 : progress;
+      perspectiveCamera.position.lerpVectors(cameraStart, cameraTarget, cameraProgress);
+      perspectiveCamera.quaternion.slerpQuaternions(neutralRotation, screenRotation, cameraProgress);
     };
 
     const clamp = (value: number) => THREE.MathUtils.clamp(value, 0, 1);
     const ease = gsap.parseEase(mobile ? "sine.inOut" : "power2.inOut");
-    const portalElements = ["quantummed", "menoviq", "nori", "goddard"].map((project) =>
+    const portalElements = ["quantummed", "menoviq", "nori", "bkr-cosmetics"].map((project) =>
       journey.querySelector<HTMLElement>(`.dashboard-portal-${project}`),
     );
-    const mobileShortcuts = journey.querySelector<HTMLElement>(".mobile-project-screens");
-    const initialStyles = [...portalElements, mobileShortcuts].filter((element): element is HTMLElement => Boolean(element))
+    const initialStyles = portalElements.filter((element): element is HTMLElement => Boolean(element))
       .map((element) => ({ element, cssText: element.style.cssText }));
     const portalOpacities = portalElements.map(() => -1);
     const renderPortal = (index: number, time: number, entry: number, morphEntry: number, exit = Infinity) => {
@@ -393,53 +326,21 @@ function PhoneScene() {
         renderPortal(0, time, 1.84, 1.94, 2.75);
         renderPortal(1, time, 4.42, 4.52, 5.35);
         renderPortal(2, time, 7.02, 7.12, 7.95);
-        renderPortal(3, time, mobile ? 9.47 : 9.35, mobile ? 9.54 : 9.42);
+        renderPortal(3, time, 9.62, 9.72);
         const quantumProgress = ease(clamp((time - 1.32) / 0.6)) * (1 - ease(clamp((time - 3.06) / 0.6)));
         const menoviqProgress = ease(clamp((time - 3.9) / 0.6)) * (1 - ease(clamp((time - 5.66) / 0.6)));
         const noriProgress = ease(clamp((time - 6.5) / 0.6)) * (1 - ease(clamp((time - 8.26) / 0.6)));
-        const goddardProgress = ease(clamp((time - (mobile ? 9.22 : 9.1)) / 0.65));
-        // As the camera leaves the phone, let the surrounding interfaces fade
-        // into the studio so the fourth reveal belongs to the dog.
-        const deviceFade = ease(clamp((goddardProgress - 0.15) / 0.7));
-        if (deviceFade > 0 || previousDeviceFade > 0) {
-          deviceParts.forEach((part) => { part.visible = deviceFade < 0.999; });
-          deviceMaterials.forEach((original, material) => {
-            material.opacity = 1 - deviceFade;
-            const transparent = mobile || deviceFade > 0 || original.transparent;
-            if (material.transparent !== transparent) {
-              material.transparent = transparent;
-              material.needsUpdate = true;
-            }
-          });
-        }
-        previousDeviceFade = deviceFade;
-        if (mobileShortcuts && mobile) mobileShortcuts.style.visibility = time > 0.76 && goddardProgress < 0.15 ? "visible" : "hidden";
-        // On mobile, save Goddard's entrance for the final return from Nori.
-        // Let the phone settle before the dog emerges and the camera follows.
-        const entranceStart = mobile ? 8.86 : 0.8;
-        const entranceDuration = mobile ? 0.28 : 0.36;
-        const entrance = reducedMotion
-          ? Number(time >= (mobile ? 9.14 : 1.02))
-          : ease(clamp((time - entranceStart) / entranceDuration));
-        const focus = Math.max(quantumProgress, menoviqProgress, noriProgress);
-        const emergence = entrance * (1 - ease(clamp(focus / 0.35)));
-        const dog = dogRef.current;
-        if (dog) {
-          dog.visible = emergence > 0.005;
-          dog.scale.setScalar((mobile ? 0.8 : 0.78) * emergence);
-          // Clear the device silhouette: beside it on desktop, below on mobile.
-          dog.position.set(
-            THREE.MathUtils.lerp(0.45, mobile ? 0.15 : 3.5, emergence),
-            THREE.MathUtils.lerp(-0.72, mobile ? -4.25 : -1.95, emergence),
-            THREE.MathUtils.lerp(-0.3, 0.85, emergence),
-          );
-          dog.rotation.set(THREE.MathUtils.lerp(-0.35, 0.08, emergence), -0.35, -0.05);
-        }
-        if (time >= 1.18) {
-          updateProjectCamera(quantumProgress, menoviqProgress, noriProgress);
-          updateDogCamera(goddardProgress);
-        } else {
+        const bkrProgress = ease(clamp((time - 9.02) / 0.6));
+        if (time < 1.18) {
           perspectiveCamera.quaternion.identity();
+        } else if (bkrProgress > 0) {
+          updateProjectCamera(bkr, screenAspects.bkr, bkrProgress);
+        } else if (noriProgress > 0) {
+          updateProjectCamera(display, noriScreens.aspect, noriProgress);
+        } else if (menoviqProgress > 0) {
+          updateProjectCamera(menoviq, screenAspects.menoviq, menoviqProgress);
+        } else {
+          updateProjectCamera(dashboard, screenAspects.dashboard, quantumProgress);
         }
       };
 
@@ -448,7 +349,6 @@ function PhoneScene() {
 
       if (mobile) {
         // Let the project screens stand out around a smaller center phone.
-        // Only make room below the device when Goddard's final entrance begins.
         timeline
           .to(".hero-copy", { opacity: 0, y: -24, duration: 0.12 }, 0.03)
           .to(phone.position, { x: 0, y: -0.12, duration: 0.2 }, 0.03)
@@ -461,8 +361,6 @@ function PhoneScene() {
           .to(phone.rotation, { x: 0.03, y: (reducedMotion ? 0 : Math.PI * 2) + 0.08, z: -0.025, duration: 0.4 }, 0.65)
           .to(phone.scale, { x: mobilePhoneScale, y: mobilePhoneScale, z: mobilePhoneScale, duration: 0.4 }, 0.65)
           .to(perspectiveCamera.position, { z: assemblyDistance, duration: 0.4 }, 0.65)
-          .to(phone.position, { y: 0.65, duration: 0.28 }, 8.86)
-          .to(phone.scale, { x: 0.42, y: 0.42, z: 0.42, duration: 0.28 }, 8.86)
           .to(".hero-scroll-cue", { autoAlpha: 0, duration: 0.1 }, 0.03)
           .fromTo(".mobile-project-screens", { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.18 }, 0.76);
       } else {
@@ -486,45 +384,27 @@ function PhoneScene() {
       }
 
       featurePanels.forEach((feature, index) => {
-        const panel = panelRefs.current[index];
-        const material = panelMaterialRefs.current[index];
-        if (!panel || !material) return;
+        const panel = panelRefs.current[feature.id];
+        if (!panel) return;
 
-        const mobilePositions = [[-0.55, 1.85, 0.85], [0.55, 0.1, 0.85], [-0.6, -1.8, 0.85]];
         // Panels are children of the phone; preserve their visible size and spacing.
-        const position = mobile ? mobilePositions[index].map((value) => value * mobileScreenCompensation) : feature.position;
-        const panelScale = mobile ? 0.5 * mobileScreenCompensation : 1;
+        const position = mobile ? feature.mobilePosition.map((value) => value * mobileScreenCompensation) : feature.position;
+        const panelScale = mobile ? (feature.mobileScale ?? 0.5) * mobileScreenCompensation : 1;
         // Reveal the complete screen while it moves out, after the spin ends.
         // Growing the frame before the screen faded in caused a white flash.
         timeline
           .to(panel.scale, { x: panelScale, y: panelScale, z: panelScale, duration: 0.4 }, 0.62)
           .to(panel.position, { x: position[0], y: position[1], z: position[2], duration: 0.4 }, 0.62)
           .to(panel.rotation, { y: (index % 2 ? -1 : 1) * 0.18, x: index % 2 ? 0.12 : -0.1, duration: 0.3 }, 0.62);
-
-        if (mobile) {
-          const finalPositions = [[-1.15, 1.55, 0.85], [1, 0.1, 0.85], [-1.15, -1.45, 0.85]];
-          const finalPosition = finalPositions[index];
-          timeline
-            .to(panel.position, { x: finalPosition[0], y: finalPosition[1], z: finalPosition[2], duration: 0.28 }, 8.86)
-            .to(panel.scale, { x: 0.56, y: 0.56, z: 0.56, duration: 0.28 }, 8.86);
-        }
       });
 
-      // Reserve scroll for all four projects, including the final phone-to-dog shot.
+      // Keep the last project visible at the end of the scroll.
       timeline.to({}, { duration: journeyDuration - 1.18 }, 1.18);
     }, journey);
 
     return () => {
       renderJourneyRef.current = null;
       context.revert();
-      deviceParts.forEach((part) => { part.visible = true; });
-      deviceMaterials.forEach((original, material) => {
-        material.opacity = original.opacity;
-        if (material.transparent !== original.transparent) {
-          material.transparent = original.transparent;
-          material.needsUpdate = true;
-        }
-      });
       initialStyles.forEach(({ element, cssText }) => { element.style.cssText = cssText; });
       perspectiveCamera.quaternion.identity();
     };
@@ -558,22 +438,15 @@ function PhoneScene() {
         scale={size.width < 640 ? 0.56 : size.width < 980 ? 0.64 : 1}
         rotation={[-0.06, -0.3, 0.035]}
       >
-        <group ref={hardwareRef}>
-          <PhoneFrame materialRef={frameMaterialRef} />
-          <MainDisplay displayRef={displayRef} compact={compact} />
-        </group>
-        <group ref={dogRef} visible={false} scale={0.001}>
-          <GoddardRobot />
-        </group>
-        {featurePanels.map((feature, index) => (
+        <PhoneFrame materialRef={frameMaterialRef} />
+        <MainDisplay displayRef={displayRef} compact={compact} />
+        {featurePanels.map((feature) => (
           <FeaturePanel
             key={feature.id}
             feature={feature}
             compact={compact}
-            index={index}
-            materialsRef={panelMaterialRefs}
             panelRef={(node) => {
-              panelRefs.current[index] = node;
+              panelRefs.current[feature.id] = node;
             }}
           />
         ))}

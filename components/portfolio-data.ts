@@ -1,6 +1,5 @@
 export type ProjectData = {
   slug: string;
-  status?: "coming-soon";
   number: string;
   title: string;
   subtitle: string;
@@ -92,18 +91,21 @@ export const projects: ProjectData[] = [
     ],
   },
   {
-    slug: "goddard",
-    status: "coming-soon",
+    slug: "bkr-cosmetics",
     number: "04",
-    title: "GODDARD",
-    subtitle: "A robotic dog inspired by Goddard from Jimmy Neutron. Coming soon.",
-    role: "Robotics project",
-    stack: [],
-    summary: "A future robotics project inspired by Jimmy Neutron’s robotic companion, Goddard.",
-    description: "Bringing a childhood inspiration into the physical world through robotics.",
-    accent: "#abcfff",
-    platform: "Robotics / Coming soon",
-    stats: [],
+    title: "bkr cosmetics",
+    subtitle: "A prelaunch skincare website for discovering product concepts and joining the waitlist.",
+    role: "Full Stack Software Engineer",
+    stack: ["Next.js", "TypeScript", "PostgreSQL", "Prisma"],
+    summary: "A prelaunch e-commerce site that uses shopper feedback to guide which skincare products to develop first.",
+    description: "Visitors can share their skincare needs, vote on product concepts, and sign up for development updates.",
+    accent: "#e2b78f",
+    platform: "E-commerce website",
+    stats: [
+      { label: "Launch stage", value: "Prelaunch" },
+      { label: "Customer experience", value: "Skincare survey, Product Lab, waitlist" },
+      { label: "Research tools", value: "Admin dashboard and CSV exports" },
+    ],
   },
 ];
 

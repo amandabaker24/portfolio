@@ -107,6 +107,18 @@
 .menoviq-detail { width: 30%; left: 0; top: 40%; transform: translateZ(80px) rotateZ(5deg); background: #152620; }
 .showcase-menoviq .product-orbit-label { color: #a3c5ba; }
 
+.showcase-bkr-cosmetics .showcase-stage { background: #1b1014; }
+.showcase-bkr-cosmetics .showcase-shade { background: linear-gradient(0deg, #1b1014, #1b1014e8 14%, #1b10145e 40%, transparent 67%); }
+.showcase-bkr-cosmetics .showcase-title { font-size: clamp(2.5rem, 10vw, 10rem); }
+.bkr-main {
+  top: 0;
+  right: 0;
+  width: 82%;
+  background: #38191e;
+  transform: perspective(1400px) rotateY(-9deg) rotateZ(-4deg);
+}
+.bkr-main img { width: 100%; height: auto; }
+
 @media (min-width: 1600px) {
   .product-composition { width: 72%; left: 14%; }
 }
@@ -146,6 +158,7 @@
   .showcase-footnote { left: 1.25rem; right: 1.25rem; bottom: 1.5rem; font-size: 6px; }
   .menoviq-main { width: 94%; right: -1%; }
   .menoviq-detail { left: 9%; width: 37%; top: 35%; }
+  .bkr-main { width: 90%; }
 
 }
 

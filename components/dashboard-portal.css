@@ -31,7 +31,8 @@
 }
 .showcase-embedded .quantum-main,
 .showcase-embedded .menoviq-main,
-.showcase-embedded .nori-main {
+.showcase-embedded .nori-main,
+.showcase-embedded .bkr-main {
   left: calc(var(--main-left) * var(--portal-morph));
   right: auto;
   top: calc(var(--main-top) * var(--portal-morph));
@@ -43,14 +44,16 @@
 }
 .showcase-embedded .quantum-main .product-browser-bar,
 .showcase-embedded .menoviq-main .product-browser-bar,
-.showcase-embedded .nori-main .product-browser-bar {
+.showcase-embedded .nori-main .product-browser-bar,
+.showcase-embedded .bkr-main .product-browser-bar {
   height: calc(var(--browser-height) * var(--portal-morph));
   opacity: var(--portal-morph);
   overflow: hidden;
 }
 .showcase-embedded .quantum-main img,
 .showcase-embedded .menoviq-main img,
-.showcase-embedded .nori-main img {
+.showcase-embedded .nori-main img,
+.showcase-embedded .bkr-main img {
   width: 100%;
   height: calc(100% - var(--browser-height) * var(--portal-morph));
   object-fit: cover;
@@ -97,6 +100,14 @@
   transform: rotateX(calc(var(--tilt-x) * var(--portal-morph))) rotateY(calc(var(--tilt-y) * var(--portal-morph)));
 }
 
+.showcase-embedded.showcase-bkr-cosmetics {
+  --main-left: 22vw;
+  --main-top: 20%;
+  --main-width: 68vw;
+  --main-aspect-height: calc(850 / 1440);
+  --main-rotation-y: -9deg;
+}
+
 .showcase-embedded.showcase-nori {
   --main-left: 52vw;
   --main-top: 13%;
@@ -107,6 +118,8 @@
 .showcase-embedded .nori-detail { left: 29%; top: 23%; width: min(20vw, 28vh); }
 
 @media (max-width: 640px) {
+  .showcase-embedded.showcase-bkr-cosmetics { --main-left: 4vw; --main-top: 32%; --main-width: 92vw; }
+  .showcase-embedded.showcase-bkr-cosmetics .showcase-navigation { top: 9rem; }
   .showcase-embedded.showcase-nori { --main-left: 49vw; --main-width: 43vw; --main-top: 21%; }
   .showcase-embedded .nori-detail { left: 9%; top: 28%; width: 37%; }
 }

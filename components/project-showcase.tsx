@@ -1,6 +1,5 @@
 "use client";
 
-import { GoddardProject } from "@/components/goddard-project";
 import { ArrowIcon } from "@/components/arrow-icon";
 import Image from "next/image";
 import "./project-showcase.css";
@@ -9,7 +8,7 @@ import { useEffect, useRef, type CSSProperties, type PointerEvent } from "react"
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { projects, type ProjectData } from "@/components/portfolio-data";
-import { journeyDuration, projectReadingTimes, noriScreens } from "@/components/project-journey";
+import { bkrHomepage, journeyDuration, projectReadingTimes, noriScreens } from "@/components/project-journey";
 
 function BrowserBar({ name }: { name: string }) {
   return <div className="product-browser-bar"><span className="browser-dots"><i /><i /><i /></span><span>{name}</span><span><ArrowIcon /></span></div>;
@@ -63,6 +62,30 @@ function NoriPreview() {
   );
 }
 
+function BkrPreview() {
+  return (
+    <div className="product-composition bkr-composition">
+      <div className="product-window bkr-main">
+        <BrowserBar name="bkr cosmetics / Home" />
+        <Image src={bkrHomepage.src} width={bkrHomepage.width} height={bkrHomepage.height} sizes="(max-aspect-ratio: 1440/850) 170vh, 100vw" alt="bkr cosmetics homepage featuring the In pursuit of renewal headline, skincare survey, and fountain artwork" />
+      </div>
+    </div>
+  );
+}
+
+const projectPreviews: Partial<Record<string, typeof BkrPreview>> = {
+  quantummed: QuantumPreview,
+  menoviq: MenoviqPreview,
+  nori: NoriPreview,
+  "bkr-cosmetics": BkrPreview,
+};
+
+const projectGlows: Record<string, string> = {
+  quantummed: "80, 128, 222",
+  nori: "184, 130, 62",
+  "bkr-cosmetics": "197, 110, 83",
+};
+
 export function ProjectStage({ project, embedded = false }: { project: ProjectData; embedded?: boolean }) {
   const articleRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -106,8 +129,9 @@ export function ProjectStage({ project, embedded = false }: { project: ProjectDa
   }
 
   const href = project.slug === "quantummed" ? "/work/quantum-med" : `/work/${project.slug}`;
+  const Preview = projectPreviews[project.slug];
   return (
-    <article ref={articleRef} id={embedded ? undefined : `project-${project.slug}`} className={`showcase-project showcase-${project.slug}${embedded ? " showcase-embedded" : ""}`} style={{ "--project-glow": project.slug === "quantummed" ? "80, 128, 222" : project.slug === "nori" ? "184, 130, 62" : "64, 139, 117" } as CSSProperties} aria-labelledby={`title-${project.slug}`}>
+    <article ref={articleRef} id={embedded ? undefined : `project-${project.slug}`} className={`showcase-project showcase-${project.slug}${embedded ? " showcase-embedded" : ""}`} style={{ "--project-glow": projectGlows[project.slug] ?? "64, 139, 117" } as CSSProperties} aria-labelledby={`title-${project.slug}`}>
       <div ref={stageRef} className="showcase-stage" onPointerMove={moveLight} onPointerLeave={resetLight}>
         <div className="showcase-ambient" aria-hidden="true" />
         <div className="showcase-floor" aria-hidden="true" />
@@ -123,7 +147,7 @@ export function ProjectStage({ project, embedded = false }: { project: ProjectDa
             window.scrollTo({ top, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
           } : undefined} aria-label={`View ${item.title}`} aria-current={project.slug === item.slug ? "true" : undefined}><span>{item.number}</span><i /></a>)}
         </nav>
-        <div className="product-depth"><div className="product-tilt">{project.slug === "quantummed" ? <QuantumPreview /> : project.slug === "menoviq" ? <MenoviqPreview /> : <NoriPreview />}</div></div>
+        <div className="product-depth"><div className="product-tilt">{Preview && <Preview />}</div></div>
         <div className="showcase-shade" aria-hidden="true" />
         <div className="showcase-copy">
           <p className="showcase-role">{project.role}</p>
@@ -137,5 +161,5 @@ export function ProjectStage({ project, embedded = false }: { project: ProjectDa
 }
 
 export function ProjectShowcase() {
-  return <div className="project-showcase">{projects.map((project) => project.status === "coming-soon" ? <GoddardProject key={project.slug} /> : <ProjectStage key={project.slug} project={project} />)}</div>;
+  return <div className="project-showcase">{projects.map((project) => <ProjectStage key={project.slug} project={project} />)}</div>;
 }

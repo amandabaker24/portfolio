@@ -93,7 +93,7 @@ export function PortfolioHome() {
         <span id="project-quantummed" className="project-journey-anchor" style={{ top: `calc((100% - 100svh) * ${projectReadingTimes.quantummed / journeyDuration})` }} aria-hidden="true" />
         <span id="project-menoviq" className="project-journey-anchor" style={{ top: `calc((100% - 100svh) * ${projectReadingTimes.menoviq / journeyDuration})` }} aria-hidden="true" />
         <span id="project-nori" className="project-journey-anchor" style={{ top: `calc((100% - 100svh) * ${projectReadingTimes.nori / journeyDuration})` }} aria-hidden="true" />
-        <span id="project-goddard" className="project-journey-anchor" style={{ top: `calc((100% - 100svh) * ${projectReadingTimes.goddard / journeyDuration})` }} aria-hidden="true" />
+        <span id="project-bkr-cosmetics" className="project-journey-anchor" style={{ top: `calc((100% - 100svh) * ${projectReadingTimes["bkr-cosmetics"] / journeyDuration})` }} aria-hidden="true" />
         <div className="hero-stage">
           <CinematicHero />
           <div className="hero-copy">
@@ -113,13 +113,13 @@ export function PortfolioHome() {
               <a href="#project-quantummed"><i />QuantumMed</a>
               <a href="#project-menoviq"><i />Menoviq</a>
               <a href="#project-nori"><i />Nori</a>
-              <a href="#project-goddard"><i />Goddard</a>
+              <a href="#project-bkr-cosmetics"><i />bkr cosmetics</a>
             </div>
           </nav>
           <DashboardPortal project="quantummed" />
           <DashboardPortal project="menoviq" />
           <DashboardPortal project="nori" />
-          <DashboardPortal project="goddard" />
+          <DashboardPortal project="bkr-cosmetics" />
         </div>
       </section>
 
