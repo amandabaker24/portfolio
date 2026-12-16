@@ -91,6 +91,7 @@ em {
   flex: 1 1 0;
   min-width: 0;
   scroll-margin-top: 30px;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 45%);
 }
 .panel[data-open="true"] {
   flex-grow: 4.65;
@@ -112,10 +113,17 @@ em {
   z-index: -1;
   background: linear-gradient(#0005, transparent 34%, #0001 47%, #0009);
 }
-.panel[data-open="true"]:after {
+.panel::after {
+  background: linear-gradient(#080a0c99, #080a0c80 45%, #080a0cad);
+}
+.panel[data-open="true"]::after {
   background:
-    linear-gradient(0deg, #000a, transparent 62%),
-    linear-gradient(90deg, #0005, transparent 80%);
+    linear-gradient(90deg, #080a0ccc, #080a0c99 48%, transparent 94%),
+    linear-gradient(#080a0c80, #080a0c40 30%, #080a0c80 65%, #080a0cd9);
+}
+/* Soften text embedded in screenshots behind the gallery captions. */
+:is(#project-menoviq, #project-marbeska) img {
+  filter: blur(1.6px);
 }
 .panel button,
 .details {
@@ -187,9 +195,9 @@ em {
   font-weight: 400;
 }
 .tools {
-  font-size: 11px;
+  font-size: 12px;
   white-space: pre-wrap;
-  color: #fffd;
+  color: white;
 }
 .caption a {
   gap: 10px;
@@ -283,6 +291,9 @@ footer h2 {
 .cover h1 {
   font-size: min(10vw, 205px);
 }
+.cover[data-project="marbeska"]::after {
+  background: linear-gradient(transparent 32%, #210b068c 60%, #180805e0);
+}
 .study .row {
   padding: 3vw 0;
 }
@@ -336,6 +347,9 @@ footer h2 {
   .panel[data-open="true"] {
     flex-grow: 1;
   }
+  .panel[data-open="true"]::after {
+    background: linear-gradient(#080a0cb3, #080a0c91 23%, #080a0ce6);
+  }
   .panel button {
     display: flex;
     align-items: center;
@@ -370,7 +384,7 @@ footer h2 {
     font-size: 14px;
   }
   .tools {
-    font-size: 9px;
+    font-size: 10px;
   }
   .caption a {
     font-size: 14px;
@@ -476,8 +490,25 @@ body:before {
   position: relative;
   isolation: isolate;
 }
+/* Hide only the incoming layers before hydration. The portrait paints normally. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .portrait-stage[data-opening="pending"] :is(h1, .identity, .hero-hire, .manifesto),
+  .wrap:has(.portrait-stage[data-opening="pending"]) .nav-pill {
+    opacity: 0;
+  }
+  .portrait-stage[data-opening] {
+    --portrait-center: 52.5%;
+  }
+  .portrait-stage[data-opening] .name-left {
+    clip-path: inset(0 calc(100% - var(--portrait-center)) 0 0) view-box;
+  }
+  .portrait-stage[data-opening] .name-right {
+    clip-path: inset(0 0 0 var(--portrait-center)) view-box;
+  }
+}
 .portrait-stage h1 {
   position: absolute;
+  z-index: -1;
   top: 7%;
   left: -0.35%;
   width: 100.7%;
@@ -737,24 +768,6 @@ em {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .portrait-stage text,
-  .portrait-frame,
-  .identity,
-  .manifesto {
-    animation: rise 0.8s cubic-bezier(0.17, 0.72, 0.24, 1) backwards;
-  }
-  .portrait-stage text + text {
-    animation-delay: 0.09s;
-  }
-  .portrait-frame {
-    animation-delay: 0.18s;
-  }
-  .identity {
-    animation-delay: 0.32s;
-  }
-  .manifesto {
-    animation-delay: 0.39s;
-  }
   .timeline details[open] div {
     animation: rise 0.4s ease;
   }
@@ -788,6 +801,9 @@ em {
 @media (max-width: 760px) {
   .portrait-stage {
     height: clamp(620px, calc(100svh - 110px), 850px);
+  }
+  .portrait-stage[data-opening] {
+    --portrait-center: 50%;
   }
   .portrait-stage h1 {
     top: 4%;
@@ -879,11 +895,6 @@ em {
   font-size: clamp(14px, 1.03vw, 21px);
   max-width: 35em;
   margin: 0 0 12px;
-}
-.panel[data-open="true"]:after {
-  background:
-    linear-gradient(0deg, #000c, transparent 96%),
-    linear-gradient(90deg, #0007, transparent);
 }
 @media (min-width: 761px) {
   .panel:nth-child(3) h3 {

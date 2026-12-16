@@ -108,20 +108,32 @@ function Gallery() {
                       {p.stack.slice(0, 4).join("  /  ")}
                     </div>
                   )}
-                  <a
-                    href={p.href}
-                    onClick={(event) => {
-                      if (!event.metaKey && !event.ctrlKey && !event.shiftKey)
-                        history.replaceState(
-                          history.state,
-                          "",
-                          "#project-" + p.slug,
-                        );
-                    }}
-                    aria-label={"View " + p.name + " case study"}
-                  >
-                    View Case Study <ArrowIcon />
-                  </a>
+                  <div className="flex flex-wrap gap-x-4 sm:gap-x-7">
+                    {p.website && (
+                      <a
+                        href={p.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Visit ${p.name} website (opens in a new tab)`}
+                      >
+                        Visit Site <ArrowIcon />
+                      </a>
+                    )}
+                    <a
+                      href={p.href}
+                      onClick={(event) => {
+                        if (!event.metaKey && !event.ctrlKey && !event.shiftKey)
+                          history.replaceState(
+                            history.state,
+                            "",
+                            "#project-" + p.slug,
+                          );
+                      }}
+                      aria-label={"View " + p.name + " case study"}
+                    >
+                      View Case Study <ArrowIcon />
+                    </a>
+                  </div>
                 </div>
               </div>
             </article>
@@ -169,12 +181,6 @@ function Timeline() {
             to take a feature from an idea to a working interface. My
             responsibilities include database design, frontend and backend
             architecture, and third-party API integrations.
-          </p>
-          <p>
-            One challenge is keeping people informed when a healthcare service
-            takes time to respond. A request can be pending even after the
-            interface has accepted it. Communicating that difference clearly
-            helps people decide whether to wait or try again.
           </p>
           <a href={work[0].href}>Explore my work at QuantumMed ↗</a>
         </div>

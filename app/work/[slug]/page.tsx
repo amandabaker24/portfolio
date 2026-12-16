@@ -23,10 +23,23 @@ export default async function Study(props: Props) {
   const next = work[(work.indexOf(p) + 1) % work.length];
   return (
     <article className="study">
-      <a className="back" href={"/#project-" + p.slug}>
-        ← Selected work
-      </a>
-      <header className="cover">
+      <div className="flex items-center justify-between">
+        <a className="back" href={"/#project-" + p.slug}>
+          ← Selected work
+        </a>
+        {p.website && (
+          <a
+            className="inline-flex items-center gap-2"
+            href={p.website}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Visit ${p.name} website (opens in a new tab)`}
+          >
+            Visit Site <ArrowIcon />
+          </a>
+        )}
+      </div>
+      <header className="cover" data-project={p.slug}>
         <Image
           src={p.image}
           style={{ viewTransitionName: p.slug }}
@@ -52,7 +65,7 @@ export default async function Study(props: Props) {
           "Technology stack",
           p.stack.join(" · ") || "Stack details pending confirmation.",
         ],
-        ["Engineering trade-offs", p.decision],
+        ...(p.decision ? [["Engineering trade-offs", p.decision]] : []),
         ["Key features", p.features],
         [
           "Interface",
@@ -71,13 +84,11 @@ export default async function Study(props: Props) {
           <h2 className="micro">{heading}</h2>
           {body ? (
             <p>{body}</p>
-          ) : (
+          ) : p.screen && (
             <Image
-              src={p.screen!}
-              width={3022}
-              height={1606}
+              {...p.screen}
+              alt={p.screen.alt}
               sizes="(max-width:760px) 92vw, 61vw"
-              alt="Menoviq website builder with section controls and restaurant preview"
             />
           )}
         </section>

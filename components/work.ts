@@ -10,15 +10,17 @@ type Study = {
   problem: string;
   challenge: string;
   architecture: string;
-  decision: string;
+  decision?: string;
   features: string;
   result?: string;
-  screen?: string;
+  screen?: { src: string; width: number; height: number; alt: string };
+  website?: string;
 };
 
 const studies: Study[] = [
   {
     slug: "quantum-med",
+    website: "https://quantummed.net/",
     name: "QuantumMed",
     category: "Healthcare technology",
     summary:
@@ -31,8 +33,6 @@ const studies: Study[] = [
       "How can an interface communicate the difference between a pending request and a failure without revealing sensitive information?",
     architecture:
       "My work spans the interface, application services and data storage. Internal system diagrams and integration details are private.",
-    decision:
-      "Immediate feedback helps people understand that an action registered. Final confirmation should wait for a reliable response from the service responsible for the change.",
     features: "Healthcare API integrations and secure application workflows.",
   },
   {
@@ -53,12 +53,24 @@ const studies: Study[] = [
       "Configurable page sections limit freeform layout options. In return, a manager can update the menu without rebuilding the page or disturbing the restaurant’s typography.",
     features:
       "Visual website builder, menu editing, draft previews and versioned publishing.",
-    screen: "/menoviq/website-builder.png",
+    screen: {
+      src: "/menoviq/website-builder.png",
+      width: 3022,
+      height: 1606,
+      alt: "Menoviq website builder with section controls and restaurant preview",
+    },
     result:
       "The editor brings section controls and a restaurant preview into one workspace. Seeing both together makes it easier to tell which part of the guest experience a setting affects.",
   },
   {
     slug: "marbeska",
+    website: "https://marbeskacosmetics.com/",
+    screen: {
+      src: "/covers/marbeska-hero.webp",
+      width: 2160,
+      height: 1350,
+      alt: "Marbeska Cosmetics homepage featuring a portrait and the headline Your skin today. Your glow tomorrow.",
+    },
     name: "Marbeska Cosmetics",
     category: "Cosmetics and e-commerce",
     summary:
@@ -97,6 +109,6 @@ const studies: Study[] = [
 export const work = studies.map((item, i) => ({
   ...item,
   number: "0" + (i + 1),
-  image: item.screen ?? "/covers/" + item.slug + ".webp",
+  image: item.screen?.src ?? "/covers/" + item.slug + ".webp",
   href: "/work/" + item.slug,
 }));
