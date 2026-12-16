@@ -235,8 +235,8 @@ export function PortfolioHome() {
         <div className="credentials">
           <InteractiveBadge />
           <p>
-            Currently at <strong>QuantumMed</strong>. Interested in scalable
-            architecture, creative coding, and interaction design.
+            I build things, break things, fix things, and make them look good
+            along the way. Currently working at <strong>QuantumMed</strong>.
           </p>
         </div>
       </section>

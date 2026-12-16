@@ -103,17 +103,6 @@ export function InteractiveBadge() {
           <Scene active={visible} />
         </SceneBoundary>
       )}
-      <span className="sr-only">
-        Amanda Baker, Full Stack Software Engineer at
-        &lt;insert your company name&gt;.
-        Curious by nature. Engineer by choice. Working at a startup has taught
-        me how to adapt quickly, take ownership, and build things from the
-        ground up. I&apos;m looking for a team where I can contribute, tackle
-        challenging problems, and continue growing as an engineer. Core strengths
-        include full-stack development, system architecture, API integrations,
-        and problem-solving. Seeking Software Engineering · Full-Stack
-        Engineering. Location: Atlanta, Georgia.
-      </span>
     </div>
   );
 }
