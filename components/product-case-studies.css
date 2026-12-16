@@ -541,7 +541,7 @@
 .pc-nori .pc-wordmark {
   color:#e8d9bb;
   font-size:3.7rem;
-  font-style:italic;
+  font-style:normal;
   gap:1.5rem;
 }
 .pc-nori .pc-wordmark>span {

@@ -1,0 +1,116 @@
+.bio .credentials {
+  width: min(100%, 485px);
+  align-self: start;
+  margin-top: calc(-1 * clamp(72px, 8vw, 165px));
+}
+.bio .credentials > p {
+  font-size: 16px;
+  margin: 0 auto;
+  max-width: 36ch;
+}
+.employee-badge {
+  position: relative;
+  height: clamp(520px, 47vw, 690px);
+  container-type: inline-size;
+  isolation: isolate;
+}
+.badge-world {
+  position: absolute;
+  inset: 0 -10% 0 -40%;
+  pointer-events: none;
+}
+.badge-note {
+  position: absolute;
+  top: 10%;
+  right: 77%;
+  white-space: nowrap;
+  color: var(--blue);
+  font:
+    500 clamp(22px, 6.7cqw, 32px)/1 Caveat,
+    cursive;
+  transform: rotate(-9deg);
+  pointer-events: none;
+}
+.badge-note svg {
+  width: 40%;
+  margin: 6% 0 0 50%;
+}
+.badge-target,
+.badge-still {
+  position: absolute;
+  border-radius: 5%;
+  pointer-events: auto;
+  cursor: grab;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.badge-target {
+  top: 0;
+  left: 0;
+  touch-action: none;
+  background: transparent;
+  transform-origin: center;
+  will-change: transform;
+}
+.badge-target:active {
+  cursor: grabbing;
+}
+.badge-still {
+  top: 39%;
+  left: 35%;
+  transform: translateX(-50%);
+  height: 52%;
+  aspect-ratio: 0.72;
+  border: 1px solid #83909c;
+  padding: 6px;
+  background: #e4ebef88;
+  box-shadow: 5px 12px 24px #17263825;
+  cursor: pointer;
+}
+.badge-still img {
+  height: 100%;
+  border-radius: 3%;
+}
+.badge-still::before,
+.badge-still::after {
+  position: absolute;
+  content: "";
+  left: 44%;
+  width: 12%;
+  background: #2e4663;
+  height: 75%;
+  bottom: 100%;
+}
+.badge-still::after {
+  height: 14%;
+  bottom: 99%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #56616c, #fff, #78838b);
+}
+@media (max-width: 760px) {
+  .bio .credentials {
+    margin: 58px auto 0;
+  }
+  .employee-badge {
+    height: clamp(455px, 125vw, 575px);
+  }
+  .badge-world {
+    inset: 0 -4%;
+  }
+  .badge-still {
+    left: 50%;
+  }
+  .badge-note {
+    right: 61%;
+    top: 9%;
+    font-size: clamp(17px, 5.5vw, 26px);
+  }
+  .employee-badge::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 28%;
+    right: 28%;
+    border-top: 1px solid var(--line);
+  }
+}

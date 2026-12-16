@@ -14,17 +14,25 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Amanda Baker | Software Engineer & Product Builder",
+  metadataBase: process.env.SITE_URL
+    ? new URL(process.env.SITE_URL)
+    : undefined,
+  title: "Amanda Baker | Software Engineer",
   description:
     "Portfolio for Amanda Baker, a software engineer and product builder designing digital products from architecture to interface.",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <style>{`@view-transition { navigation: auto; }`}</style>
+      </head>
       <body className="min-h-full flex flex-col">
         <SiteShell>{children}</SiteShell>
       </body>

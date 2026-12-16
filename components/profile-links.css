@@ -1,0 +1,22 @@
+.bio-profiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+.bio-profiles a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid var(--blue);
+  border-radius: 40px;
+  color: var(--blue);
+  font-weight: 500;
+}
+.bio-profiles a:is(:hover, :focus-visible) {
+  color: var(--paper);
+  background: var(--blue);
+  text-decoration: none;
+}

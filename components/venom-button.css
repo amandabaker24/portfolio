@@ -1,0 +1,76 @@
+.venom-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 156px;
+  height: 54px;
+  border-radius: 99px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 550;
+  letter-spacing: -0.025em;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.venom-button:hover {
+  text-decoration: none;
+}
+.venom-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    175deg,
+    #a34356 0%,
+    #791631 16%,
+    #590b22 43%,
+    #3c0515 88%,
+    #72132b
+  );
+  box-shadow:
+    inset 0 1px 1px #ffffff24,
+    0 6px 12px -6px #3c051555;
+}
+.venom-layer {
+  position: absolute;
+  inset: -216px;
+  max-width: calc(95.5vw + 216px);
+  overflow: clip;
+  pointer-events: none;
+}
+.venom-layer canvas {
+  display: block;
+  max-width: none;
+  pointer-events: none;
+}
+.venom-label {
+  position: relative;
+}
+.portrait-stage .hero-hire {
+  position: absolute;
+  left: 0;
+  bottom: 9%;
+}
+.portrait-stage .identity {
+  bottom: calc(9% + 80px);
+}
+@media (max-width: 760px) {
+  .portrait-stage .hero-hire {
+    bottom: 3%;
+    width: 130px;
+    height: 45px;
+    font-size: 16px;
+  }
+  .portrait-stage .identity {
+    bottom: calc(3% + 140px);
+  }
+  .portrait-stage .manifesto {
+    bottom: calc(3% + 60px);
+  }
+}
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .venom-button:active::before {
+    background: #791631;
+  }
+}

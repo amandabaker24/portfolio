@@ -1,86 +1,38 @@
-"use client";
-
+import { email, emailHref } from "@/components/contact";
 import Link from "next/link";
-import { type ReactNode, useEffect, useState } from "react";
+import "./site-shell.css";
+import { ArrowIcon } from "./arrow-icon";
+import { ProfileLinks } from "./profile-links";
+import { SiteHeader } from "./site-header";
 
-export function SiteShell({ children }: { children: ReactNode }) {
-  const [isScrolled, setIsScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 18);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    if (!window.matchMedia("(pointer: fine)").matches) {
-      return;
-    }
-
-    const cursor = document.getElementById("cursor-follower");
-    if (!cursor) {
-      return;
-    }
-
-    const move = (event: MouseEvent) => {
-      cursor.style.left = `${event.clientX}px`;
-      cursor.style.top = `${event.clientY}px`;
-    };
-
-    const pressed = () => cursor.classList.add("is-pressed");
-    const released = () => cursor.classList.remove("is-pressed");
-    const hide = () => cursor.classList.add("is-hidden");
-    const show = () => cursor.classList.remove("is-hidden");
-
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerdown", pressed);
-    window.addEventListener("pointerup", released);
-    window.addEventListener("pointerleave", hide);
-    window.addEventListener("pointerenter", show);
-
-    return () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerdown", pressed);
-      window.removeEventListener("pointerup", released);
-      window.removeEventListener("pointerleave", hide);
-      window.removeEventListener("pointerenter", show);
-    };
-  }, []);
-
+export function SiteShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="site-shell">
-      <div id="cursor-follower" className="cursor-follower" aria-hidden="true" />
-      <header className={`nav-shell ${isScrolled ? "is-scrolled" : ""}`}>
-        <div className="nav-inner">
-          <Link href="/" className="brand-mark" aria-label="Amanda Baker home">
-            AMANDA BAKER
-          </Link>
-
-          <nav aria-label="Main navigation" className="main-nav">
-            <Link href="/#work" className="nav-link">
-              WORK
-            </Link>
-            <Link href="/about" className="nav-link">
-              ABOUT
-            </Link>
-            <a href="mailto:abakerd3v@gmail.com" className="nav-link">
-              CONTACT
-            </a>
-          </nav>
-        </div>
-      </header>
-
+    <div className="wrap" id="top">
+      <SiteHeader>
+        <Link href="/" className="brand" aria-label="Amanda Baker home">
+          AB
+        </Link>
+        <nav aria-label="Main">
+          <Link href="/#about">About</Link>
+          <Link href="/#skills">Skills</Link>
+          <Link href="/#work">Work</Link>
+          <Link href="/#experience">Experience</Link>
+        </nav>
+      </SiteHeader>
       <main>{children}</main>
-
-      <footer className="footer-shell">
-        <div className="footer-inner">
-          <span>AMANDA BAKER</span>
-          <div className="footer-links">
-            <a href="mailto:abakerd3v@gmail.com">Email</a>
-            <a href="https://www.linkedin.com/in/amanda-baker2" target="_blank" rel="noreferrer">LinkedIn</a>
-            <a href="https://github.com/amandabaker24" target="_blank" rel="noreferrer">GitHub</a>
-          </div>
+      <footer id="contact">
+        <h2>
+          Let’s build something <em>meaningful.</em>
+        </h2>
+        <div className="flex flex-wrap items-center gap-6">
+          <a href={emailHref}>{email}</a>
+          <ProfileLinks />
+          <a href="/AmandaBaker_SWE.pdf">
+            Resume <ArrowIcon />
+          </a>
+          <a className="ml-auto" href="#top">
+            Back to top ↑
+          </a>
         </div>
       </footer>
     </div>

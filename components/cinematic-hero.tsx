@@ -198,6 +198,11 @@ function FeaturePanel({
   );
 }
 
+function configureShadows(renderer: THREE.WebGLRenderer, enabled: boolean) {
+  renderer.shadowMap.enabled = enabled;
+  renderer.shadowMap.needsUpdate = true;
+}
+
 function PhoneScene() {
   const { camera, size, gl, scene, setDpr, invalidate } = useThree();
   const compact = size.width <= 640;
@@ -214,8 +219,7 @@ function PhoneScene() {
     // Keep the phone sharp without rendering a desktop-sized shadow pass and
     // high-DPI framebuffer on a small touch screen.
     setDpr(Math.min(window.devicePixelRatio || 1, compact ? 1.25 : 1.75));
-    gl.shadowMap.enabled = !compact;
-    gl.shadowMap.needsUpdate = true;
+    configureShadows(gl, !compact);
     let cancelled = false;
     const warmShaders = () => {
       if (!cancelled) void gl.compileAsync(scene, camera).catch(() => undefined);
